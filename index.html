@@ -1,0 +1,634 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Fairmont Singapore | 美食指南</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box;}
+body{font-family:-apple-system,BlinkMacSystemFont,'PingFang SC','Noto Sans SC','Segoe UI',sans-serif;background:#faf9f7;color:#2c2c2c;line-height:1.6;}
+
+/* Hero */
+.hero{background:linear-gradient(135deg,#1a1a2e 0%,#16213e 40%,#0f3460 100%);color:#fff;padding:60px 24px 48px;text-align:center;position:relative;overflow:hidden;}
+.hero::before{content:'';position:absolute;top:-50%;left:-50%;width:200%;height:200%;background:radial-gradient(ellipse at 30% 50%,rgba(212,175,55,0.08) 0%,transparent 60%);pointer-events:none;}
+.hero-label{font-size:11px;letter-spacing:3px;text-transform:uppercase;color:rgba(212,175,55,0.9);font-weight:600;margin-bottom:12px;}
+.hero-title{font-size:32px;font-weight:800;margin-bottom:8px;background:linear-gradient(135deg,#fff 0%,#d4af37 100%);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;}
+.hero-sub{font-size:14px;color:rgba(255,255,255,0.6);max-width:500px;margin:0 auto;line-height:1.7;}
+.hero-hotel{margin-top:20px;padding:12px 20px;background:rgba(255,255,255,0.06);border:1px solid rgba(212,175,55,0.2);border-radius:10px;display:inline-block;}
+.hero-hotel-name{font-size:15px;font-weight:700;color:#d4af37;}
+.hero-hotel-addr{font-size:12px;color:rgba(255,255,255,0.5);margin-top:2px;}
+
+/* Nav tabs */
+.nav{display:flex;gap:0;background:#fff;border-bottom:1px solid #e8e5e1;overflow-x:auto;-webkit-overflow-scrolling:touch;padding:0 16px;}
+.nav-btn{flex-shrink:0;padding:14px 20px;font-size:13px;font-weight:600;color:#999;border:none;background:none;cursor:pointer;border-bottom:2px solid transparent;transition:all .2s;white-space:nowrap;}
+.nav-btn.active{color:#1a1a1a;border-bottom-color:#d4af37;}
+.nav-btn:hover:not(.active){color:#666;}
+
+/* Section */
+.section{display:none;padding:16px;}
+.section.active{display:block;}
+
+/* Category header */
+.cat-header{display:flex;align-items:center;gap:12px;padding:16px 8px 8px;margin-bottom:4px;}
+.cat-icon{width:36px;height:36px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:18px;flex-shrink:0;}
+.cat-title{font-size:16px;font-weight:700;color:#1a1a1a;}
+.cat-count{font-size:11px;color:#999;background:#f0eeeb;padding:2px 8px;border-radius:10px;font-weight:600;}
+
+/* Restaurant card */
+.r-card{background:#fff;border:1px solid #e8e5e1;border-radius:14px;padding:20px;margin-bottom:14px;transition:box-shadow .2s;}
+.r-card:hover{box-shadow:0 4px 20px rgba(0,0,0,0.06);}
+.r-top{display:flex;align-items:flex-start;gap:14px;margin-bottom:14px;}
+.r-rank{width:32px;height:32px;border-radius:50%;background:linear-gradient(135deg,#d4af37,#f5d76e);color:#1a1a1a;display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:800;flex-shrink:0;}
+.r-info{flex:1;min-width:0;}
+.r-name{font-size:17px;font-weight:700;color:#1a1a1a;margin-bottom:4px;}
+.r-cuisine{font-size:12px;color:#999;font-weight:500;}
+.r-badges{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px;}
+.r-badge{display:inline-flex;align-items:center;gap:4px;padding:3px 10px;border-radius:20px;font-size:11px;font-weight:600;}
+.b-michelin{background:#fde8e8;color:#c0392b;}
+.b-walkable{background:#dcfce7;color:#15803d;}
+.b-taxi{background:#fef3c7;color:#a16207;}
+.b-scene{background:#dbeafe;color:#1d4ed8;}
+.b-local{background:#f3e8ff;color:#7c3aed;}
+.b-business{background:#f0eeeb;color:#666;}
+
+/* Details grid */
+.r-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:14px;}
+.r-detail{padding:10px 12px;background:#faf9f7;border-radius:8px;}
+.r-label{font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:1px;color:#999;margin-bottom:4px;}
+.r-val{font-size:13px;font-weight:600;color:#2c2c2c;}
+
+/* Must order */
+.r-must{padding:12px 14px;background:linear-gradient(135deg,#fffaf0,#fff5e6);border:1px solid rgba(212,175,55,0.15);border-radius:10px;margin-bottom:12px;}
+.r-must-title{font-size:11px;font-weight:700;color:#d4af37;text-transform:uppercase;letter-spacing:1px;margin-bottom:6px;}
+.r-must-items{font-size:13px;color:#555;line-height:1.8;}
+
+/* Tip */
+.r-tip{font-size:12px;color:#888;padding:10px 14px;background:#f7f5f2;border-radius:8px;border-left:3px solid #d4af37;}
+
+/* Suitable for tags */
+.r-suitable{display:flex;flex-wrap:wrap;gap:6px;margin-top:12px;}
+.s-tag{font-size:11px;padding:3px 10px;border-radius:4px;background:#f0eeeb;color:#666;font-weight:500;}
+
+/* Map section */
+.map-info{background:#fff;border:1px solid #e8e5e1;border-radius:14px;padding:20px;margin-bottom:14px;}
+.map-title{font-size:15px;font-weight:700;margin-bottom:12px;}
+.map-list{list-style:none;}
+.map-list li{padding:8px 0;border-bottom:1px solid #f0eeeb;display:flex;align-items:center;gap:10px;font-size:13px;}
+.map-list li:last-child{border-bottom:none;}
+.map-dist{font-family:'SF Mono',Menlo,monospace;font-size:12px;font-weight:600;color:#d4af37;min-width:60px;}
+.map-name{font-weight:600;}
+.map-method{font-size:11px;color:#999;margin-left:auto;}
+
+/* Footer */
+.footer{text-align:center;padding:30px 16px;font-size:11px;color:#ccc;}
+.footer a{color:#d4af37;}
+
+/* Desktop layout */
+@media(min-width:768px){
+  .hero{padding:80px 40px 60px;}
+  .hero-title{font-size:42px;}
+  .hero-sub{font-size:15px;}
+  .section{padding:24px 40px;max-width:900px;margin:0 auto;}
+  .nav{padding:0 40px;justify-content:center;}
+  .r-grid{grid-template-columns:1fr 1fr 1fr;}
+  .r-top{align-items:center;}
+}
+</style>
+</head>
+<body>
+
+<div class="hero">
+  <div class="hero-label">Curated Dining Guide</div>
+  <div class="hero-title">Fairmont Singapore 美食指南</div>
+  <div class="hero-sub">为住在费尔蒙的高净值朋友精心策划 — 从米其林三星到地道小吃，步行可达到打车出行，一网打尽</div>
+  <div class="hero-hotel">
+    <div class="hero-hotel-name">Fairmont Singapore</div>
+    <div class="hero-hotel-addr">80 Bras Basah Rd, Singapore 189560</div>
+  </div>
+</div>
+
+<div class="nav">
+  <button class="nav-btn active" onclick="showTab('michelin')">米其林精选</button>
+  <button class="nav-btn" onclick="showTab('local')">地道新加坡</button>
+  <button class="nav-btn" onclick="showTab('scenic')">环境取胜</button>
+  <button class="nav-btn" onclick="showTab('map')">距离地图</button>
+</div>
+
+<!-- ==================== 米其林精选 ==================== -->
+<div class="section active" id="sec-michelin">
+
+  <div class="cat-header">
+    <div class="cat-icon" style="background:#fde8e8;">&#127775;</div>
+    <div class="cat-title">米其林星级餐厅</div>
+    <span class="cat-count">4 家</span>
+  </div>
+
+  <!-- JAAN -->
+  <div class="r-card">
+    <div class="r-top">
+      <div class="r-rank">1</div>
+      <div class="r-info">
+        <div class="r-name">JAAN by Kirk Westaway</div>
+        <div class="r-cuisine">现代英式料理 | Modern British</div>
+        <div class="r-badges">
+          <span class="r-badge b-michelin">&#11088; &#11088; 米其林二星</span>
+          <span class="r-badge b-walkable">&#128694; 步行0分钟 - 就在酒店内</span>
+        </div>
+      </div>
+    </div>
+    <div class="r-grid">
+      <div class="r-detail">
+        <div class="r-label">地址</div>
+        <div class="r-val">Swissotel The Stamford 70楼<br><span style="font-size:11px;color:#999;">与Fairmont通过大堂连接</span></div>
+      </div>
+      <div class="r-detail">
+        <div class="r-label">人均预算</div>
+        <div class="r-val">午餐 S$238++ / 晚餐 S$388++<br><span style="font-size:11px;color:#999;">含酒水约 S$500-650/人</span></div>
+      </div>
+      <div class="r-detail">
+        <div class="r-label">着装要求</div>
+        <div class="r-val">Smart & Elegant<br><span style="font-size:11px;color:#999;">商务休闲或正式</span></div>
+      </div>
+      <div class="r-detail">
+        <div class="r-label">订位建议</div>
+        <div class="r-val">提前3-5天<br><span style="font-size:11px;color:#999;">午餐相对容易</span></div>
+      </div>
+    </div>
+    <div class="r-must">
+      <div class="r-must-title">&#128293; 必点推荐</div>
+      <div class="r-must-items">
+        Tasting Menu（建议选晚餐套餐，体验完整）| 招牌面包配黄油（Kirk 的英式面包是标志）| Wine Pairing（侍酒师搭配非常精准）
+      </div>
+    </div>
+    <div class="r-tip">
+      <strong>内行提示：</strong>JAAN 就在 Fairmont 连通的 Swissotel 70楼，电梯直达，70层高空俯瞰全城夜景。这是住Fairmont最大的便利 — 楼上就是二星！非常适合第一晚或最后一晚安排。Asia's 50 Best #77。
+    </div>
+    <div class="r-suitable">
+      <span class="s-tag">&#128188; 商务宴请</span>
+      <span class="s-tag">&#127873; 特殊庆祝</span>
+      <span class="s-tag">&#128149; 约会</span>
+    </div>
+  </div>
+
+  <!-- Odette -->
+  <div class="r-card">
+    <div class="r-top">
+      <div class="r-rank">2</div>
+      <div class="r-info">
+        <div class="r-name">Odette</div>
+        <div class="r-cuisine">现代法餐 | Modern French by Chef Julien Royer</div>
+        <div class="r-badges">
+          <span class="r-badge b-michelin">&#11088; &#11088; &#11088; 米其林三星</span>
+          <span class="r-badge b-walkable">&#128694; 步行10分钟</span>
+        </div>
+      </div>
+    </div>
+    <div class="r-grid">
+      <div class="r-detail">
+        <div class="r-label">地址</div>
+        <div class="r-val">National Gallery Singapore<br><span style="font-size:11px;color:#999;">1 St Andrew's Rd #01-04</span></div>
+      </div>
+      <div class="r-detail">
+        <div class="r-label">人均预算</div>
+        <div class="r-val">晚餐 S$498++（Tasting Menu）<br><span style="font-size:11px;color:#999;">含酒水约 S$650-800/人</span></div>
+      </div>
+      <div class="r-detail">
+        <div class="r-label">着装要求</div>
+        <div class="r-val">Smart Casual<br><span style="font-size:11px;color:#999;">优雅休闲</span></div>
+      </div>
+      <div class="r-detail">
+        <div class="r-label">订位建议</div>
+        <div class="r-val">提前2-4周！<br><span style="font-size:11px;color:#999;">非常热门，建议尽早</span></div>
+      </div>
+    </div>
+    <div class="r-must">
+      <div class="r-must-title">&#128293; 必点推荐</div>
+      <div class="r-must-items">
+        Chef's Tasting Menu（唯一选择，每季更换）| 金枪鱼紫菜挞（Tuna Sushi Seaweed Tart）| 蘑菇茶（Mushroom Tea，暖心之作）| Wine Pairing S$295-565
+      </div>
+    </div>
+    <div class="r-tip">
+      <strong>内行提示：</strong>新加坡唯一的米其林三星。设在 National Gallery 内，本身就是一个艺术空间。Chef Julien Royer 的法式 tasting menu 是亚洲法餐天花板。适合最重要的宴请。务必提前预订！
+    </div>
+    <div class="r-suitable">
+      <span class="s-tag">&#128188; 重要宴请</span>
+      <span class="s-tag">&#127873; 特殊庆祝</span>
+      <span class="s-tag">&#128149; 约会</span>
+    </div>
+  </div>
+
+  <!-- Waku Ghin -->
+  <div class="r-card">
+    <div class="r-top">
+      <div class="r-rank">3</div>
+      <div class="r-info">
+        <div class="r-name">Waku Ghin</div>
+        <div class="r-cuisine">顶级日料铁板烧 | Japanese Degustation by Chef Tetsuya</div>
+        <div class="r-badges">
+          <span class="r-badge b-michelin">&#11088; 米其林一星</span>
+          <span class="r-badge b-taxi">&#128661; 打车8分钟</span>
+        </div>
+      </div>
+    </div>
+    <div class="r-grid">
+      <div class="r-detail">
+        <div class="r-label">地址</div>
+        <div class="r-val">Marina Bay Sands, L2<br><span style="font-size:11px;color:#999;">2 Bayfront Avenue</span></div>
+      </div>
+      <div class="r-detail">
+        <div class="r-label">人均预算</div>
+        <div class="r-val">Chef's Table S$550++<br><span style="font-size:11px;color:#999;">含酒水约 S$600-750/人</span></div>
+      </div>
+      <div class="r-detail">
+        <div class="r-label">着装要求</div>
+        <div class="r-val">Smart Casual<br><span style="font-size:11px;color:#999;">不可穿拖鞋短裤</span></div>
+      </div>
+      <div class="r-detail">
+        <div class="r-label">订位建议</div>
+        <div class="r-val">提前1-2周<br><span style="font-size:11px;color:#999;">仅限预约制</span></div>
+      </div>
+    </div>
+    <div class="r-must">
+      <div class="r-must-title">&#128293; 必点推荐</div>
+      <div class="r-must-items">
+        10道 Degustation Menu（每日更换食材）| 海胆（Uni，招牌中的招牌）| 炙烧甘鯛（Amadai，烟熏酥脆）| 和牛铁板烧 | 甜品系列
+      </div>
+    </div>
+    <div class="r-tip">
+      <strong>内行提示：</strong>Chef Tetsuya Wakuda 的铁板烧 degustation 每天换菜单，是顶级日料爱好者的朝圣地。滨海湾景观加持，整体体验非常私密和奢华。仅限预约，适合日料老饕。
+    </div>
+    <div class="r-suitable">
+      <span class="s-tag">&#128188; 商务宴请</span>
+      <span class="s-tag">&#127873; 特殊庆祝</span>
+      <span class="s-tag">&#127843; 日料爱好者</span>
+    </div>
+  </div>
+
+  <!-- Candlenut -->
+  <div class="r-card">
+    <div class="r-top">
+      <div class="r-rank">4</div>
+      <div class="r-info">
+        <div class="r-name">Candlenut</div>
+        <div class="r-cuisine">米其林娘惹菜 | Modern Peranakan by Chef Malcolm Lee</div>
+        <div class="r-badges">
+          <span class="r-badge b-michelin">&#11088; 米其林一星</span>
+          <span class="r-badge b-local">&#127464;&#127480; 新加坡特色</span>
+          <span class="r-badge b-taxi">&#128661; 打车15分钟</span>
+        </div>
+      </div>
+    </div>
+    <div class="r-grid">
+      <div class="r-detail">
+        <div class="r-label">地址</div>
+        <div class="r-val">COMO Dempsey, Dempsey Hill<br><span style="font-size:11px;color:#999;">17A Dempsey Rd</span></div>
+      </div>
+      <div class="r-detail">
+        <div class="r-label">人均预算</div>
+        <div class="r-val">Ah-ma-kase 约 S$100-150++<br><span style="font-size:11px;color:#999;">含酒水约 S$150-200/人</span></div>
+      </div>
+      <div class="r-detail">
+        <div class="r-label">着装要求</div>
+        <div class="r-val">Smart Casual<br><span style="font-size:11px;color:#999;">Dempsey氛围轻松</span></div>
+      </div>
+      <div class="r-detail">
+        <div class="r-label">订位建议</div>
+        <div class="r-val">提前3-5天<br><span style="font-size:11px;color:#999;">周末建议更早</span></div>
+      </div>
+    </div>
+    <div class="r-must">
+      <div class="r-must-title">&#128293; 必点推荐</div>
+      <div class="r-must-items">
+        Ah-ma-kase 套餐（Chef's Omakase 娘惹版）| Buah Keluak 猪肉沙爹（招牌）| 龙虾薄饼（Kueh Pie Tee with Boston Lobster）| 咖喱鱼头
+      </div>
+    </div>
+    <div class="r-tip">
+      <strong>内行提示：</strong>全球第一家米其林星级娘惹餐厅。Dempsey Hill 是新加坡的"隐世花园区"，绿荫环绕非常舒服。Chef Malcolm Lee 把外婆的味道做出了高级感。最适合带外国/外地朋友体验真正的新加坡味道。
+    </div>
+    <div class="r-suitable">
+      <span class="s-tag">&#127758; 带朋友体验</span>
+      <span class="s-tag">&#128106; 朋友聚餐</span>
+      <span class="s-tag">&#127464;&#127480; 本地特色</span>
+    </div>
+  </div>
+
+</div>
+
+<!-- ==================== 地道新加坡 ==================== -->
+<div class="section" id="sec-local">
+
+  <div class="cat-header">
+    <div class="cat-icon" style="background:#f3e8ff;">&#127834;</div>
+    <div class="cat-title">地道新加坡味</div>
+    <span class="cat-count">3 家</span>
+  </div>
+
+  <!-- National Kitchen -->
+  <div class="r-card">
+    <div class="r-top">
+      <div class="r-rank">5</div>
+      <div class="r-info">
+        <div class="r-name">National Kitchen by Violet Oon</div>
+        <div class="r-cuisine">经典新加坡菜 | Heritage Singaporean</div>
+        <div class="r-badges">
+          <span class="r-badge b-local">&#127464;&#127480; 新加坡国宝级</span>
+          <span class="r-badge b-walkable">&#128694; 步行10分钟</span>
+          <span class="r-badge b-scene">&#127912; 环境优美</span>
+        </div>
+      </div>
+    </div>
+    <div class="r-grid">
+      <div class="r-detail">
+        <div class="r-label">地址</div>
+        <div class="r-val">National Gallery Singapore<br><span style="font-size:11px;color:#999;">1 St Andrew's Rd #02-01</span></div>
+      </div>
+      <div class="r-detail">
+        <div class="r-label">人均预算</div>
+        <div class="r-val">S$60-100++<br><span style="font-size:11px;color:#999;">性价比非常高</span></div>
+      </div>
+      <div class="r-detail">
+        <div class="r-label">着装要求</div>
+        <div class="r-val">Casual<br><span style="font-size:11px;color:#999;">轻松随意</span></div>
+      </div>
+      <div class="r-detail">
+        <div class="r-label">订位建议</div>
+        <div class="r-val">建议预订<br><span style="font-size:11px;color:#999;">周末午餐较满</span></div>
+      </div>
+    </div>
+    <div class="r-must">
+      <div class="r-must-title">&#128293; 必点推荐</div>
+      <div class="r-must-items">
+        Dry Laksa（干叻沙，Violet Oon 招牌）| Beef Rendang（仁当牛肉）| Buah Keluak Ayam（黑果焖鸡）| Kueh Pie Tee | 各式娘惹糕点
+      </div>
+    </div>
+    <div class="r-tip">
+      <strong>内行提示：</strong>Violet Oon 是新加坡的"食神教母"，National Kitchen 设在 National Gallery 二楼，殖民风建筑 + 新加坡传统菜，环境好味道正。和 Odette 在同一栋楼，可以午餐 Violet Oon + 晚餐 Odette。价格亲民，非常适合带朋友体验。
+    </div>
+    <div class="r-suitable">
+      <span class="s-tag">&#127758; 带朋友体验</span>
+      <span class="s-tag">&#128106; 朋友聚餐</span>
+      <span class="s-tag">&#128118; 适合小孩</span>
+    </div>
+  </div>
+
+  <!-- The Coconut Club -->
+  <div class="r-card">
+    <div class="r-top">
+      <div class="r-rank">6</div>
+      <div class="r-info">
+        <div class="r-name">The Coconut Club</div>
+        <div class="r-cuisine">高品质椰浆饭 | Premium Nasi Lemak</div>
+        <div class="r-badges">
+          <span class="r-badge b-local">&#127464;&#127480; 本地必吃</span>
+          <span class="r-badge b-walkable">&#128694; 步行5分钟</span>
+        </div>
+      </div>
+    </div>
+    <div class="r-grid">
+      <div class="r-detail">
+        <div class="r-label">地址</div>
+        <div class="r-val">269 Beach Road<br><span style="font-size:11px;color:#999;">靠近 Haji Lane</span></div>
+      </div>
+      <div class="r-detail">
+        <div class="r-label">人均预算</div>
+        <div class="r-val">S$20-35<br><span style="font-size:11px;color:#999;">超高性价比</span></div>
+      </div>
+      <div class="r-detail">
+        <div class="r-label">着装要求</div>
+        <div class="r-val">随意<br><span style="font-size:11px;color:#999;">T恤拖鞋 OK</span></div>
+      </div>
+      <div class="r-detail">
+        <div class="r-label">订位建议</div>
+        <div class="r-val">不接受预订<br><span style="font-size:11px;color:#999;">早到避开排队</span></div>
+      </div>
+    </div>
+    <div class="r-must">
+      <div class="r-must-title">&#128293; 必点推荐</div>
+      <div class="r-must-items">
+        招牌 Nasi Lemak（椰浆饭套餐）| Ayam Goreng Berempah（马来香料炸鸡）| Sambal 辣酱（自制，辣度刚好）| Iced Gula Melaka（椰糖冰饮）
+      </div>
+    </div>
+    <div class="r-tip">
+      <strong>内行提示：</strong>不是游客打卡店！用自家农场椰子现榨椰浆煮饭，炸鸡酥脆到不行。离 Fairmont 步行5分钟，适合午餐或 brunch。排队是常态，建议11:30前到或2点后去。旁边就是 Arab Street / Haji Lane，吃完可以逛。
+    </div>
+    <div class="r-suitable">
+      <span class="s-tag">&#127758; 带朋友体验</span>
+      <span class="s-tag">&#127464;&#127480; 地道本地</span>
+      <span class="s-tag">&#9749; 午餐/Brunch</span>
+    </div>
+  </div>
+
+  <!-- Warong Nasi Pariaman -->
+  <div class="r-card">
+    <div class="r-top">
+      <div class="r-rank">7</div>
+      <div class="r-info">
+        <div class="r-name">Warong Nasi Pariaman</div>
+        <div class="r-cuisine">传统马来菜 | Traditional Malay / Padang</div>
+        <div class="r-badges">
+          <span class="r-badge b-local">&#127464;&#127480; 老字号</span>
+          <span class="r-badge b-walkable">&#128694; 步行10分钟</span>
+        </div>
+      </div>
+    </div>
+    <div class="r-grid">
+      <div class="r-detail">
+        <div class="r-label">地址</div>
+        <div class="r-val">738 North Bridge Rd<br><span style="font-size:11px;color:#999;">近 Arab Street</span></div>
+      </div>
+      <div class="r-detail">
+        <div class="r-label">人均预算</div>
+        <div class="r-val">S$10-20<br><span style="font-size:11px;color:#999;">铜板价</span></div>
+      </div>
+      <div class="r-detail">
+        <div class="r-label">着装要求</div>
+        <div class="r-val">随意<br><span style="font-size:11px;color:#999;">街边店氛围</span></div>
+      </div>
+      <div class="r-detail">
+        <div class="r-label">订位建议</div>
+        <div class="r-val">无需预订<br><span style="font-size:11px;color:#999;">排队即可</span></div>
+      </div>
+    </div>
+    <div class="r-must">
+      <div class="r-must-title">&#128293; 必点推荐</div>
+      <div class="r-must-items">
+        Nasi Padang 套餐（多选几样菜）| Rendang（仁当）| Gulai Ayam（咖喱鸡）| Sambal Goreng | Sayur Lodeh（蔬菜椰奶汤）
+      </div>
+    </div>
+    <div class="r-tip">
+      <strong>内行提示：</strong>从1948年开到现在的老字号！正宗巴东菜（Padang），指菜点餐制 — 柜台摆着十几道菜，看中哪个拿哪个。这才是真正的新加坡马来街头味道。适合想深度了解本地饮食文化的朋友，体验感极强。
+    </div>
+    <div class="r-suitable">
+      <span class="s-tag">&#127758; 文化体验</span>
+      <span class="s-tag">&#127464;&#127480; 老字号</span>
+      <span class="s-tag">&#128170; 冒险精神</span>
+    </div>
+  </div>
+
+</div>
+
+<!-- ==================== 环境取胜 ==================== -->
+<div class="section" id="sec-scenic">
+
+  <div class="cat-header">
+    <div class="cat-icon" style="background:#dbeafe;">&#127796;</div>
+    <div class="cat-title">环境取胜</div>
+    <span class="cat-count">2 家</span>
+  </div>
+
+  <!-- Marguerite (was Pollen) -->
+  <div class="r-card">
+    <div class="r-top">
+      <div class="r-rank">8</div>
+      <div class="r-info">
+        <div class="r-name">Marguerite（原 Pollen）</div>
+        <div class="r-cuisine">现代亚洲料理 | Modern Asian in Flower Dome</div>
+        <div class="r-badges">
+          <span class="r-badge b-michelin">&#11088; 米其林一星</span>
+          <span class="r-badge b-scene">&#127803; 花穹内用餐</span>
+          <span class="r-badge b-taxi">&#128661; 打车10分钟</span>
+        </div>
+      </div>
+    </div>
+    <div class="r-grid">
+      <div class="r-detail">
+        <div class="r-label">地址</div>
+        <div class="r-val">Gardens by the Bay, Flower Dome<br><span style="font-size:11px;color:#999;">18 Marina Gardens Dr</span></div>
+      </div>
+      <div class="r-detail">
+        <div class="r-label">人均预算</div>
+        <div class="r-val">午餐 S$80-120++ / 晚餐 S$150-200++<br><span style="font-size:11px;color:#999;">含酒水约 S$200-300/人</span></div>
+      </div>
+      <div class="r-detail">
+        <div class="r-label">着装要求</div>
+        <div class="r-val">Smart Casual<br><span style="font-size:11px;color:#999;">优雅休闲</span></div>
+      </div>
+      <div class="r-detail">
+        <div class="r-label">订位建议</div>
+        <div class="r-val">提前1周<br><span style="font-size:11px;color:#999;">晚餐需提前</span></div>
+      </div>
+    </div>
+    <div class="r-must">
+      <div class="r-must-title">&#128293; 必点推荐</div>
+      <div class="r-must-items">
+        Chef's Tasting Menu（午餐或晚餐套餐）| 时令花园沙拉 | Boston 龙虾（如有）| 花穹甜点
+      </div>
+    </div>
+    <div class="r-tip">
+      <strong>内行提示：</strong>原 Pollen 已更名为 Marguerite，获得米其林一星。坐在 Gardens by the Bay 花穹（Flower Dome）里用餐，被鲜花和植物环绕，环境在全新加坡独一无二。适合下午来，先逛花穹再吃晚餐。出来正好看灯光秀。
+    </div>
+    <div class="r-suitable">
+      <span class="s-tag">&#128149; 约会</span>
+      <span class="s-tag">&#128247; 拍照打卡</span>
+      <span class="s-tag">&#127758; 带朋友</span>
+    </div>
+  </div>
+
+  <!-- JAAN (already covered, cross-reference) -->
+  <div class="r-card" style="border-color:rgba(212,175,55,0.3);background:linear-gradient(135deg,#fffdf7,#fff);">
+    <div class="r-top">
+      <div class="r-rank" style="background:linear-gradient(135deg,#0f3460,#16213e);color:#d4af37;">&#9733;</div>
+      <div class="r-info">
+        <div class="r-name">JAAN by Kirk Westaway（同时上榜）</div>
+        <div class="r-cuisine">70楼全城夜景 | 日落时段尤其震撼</div>
+        <div class="r-badges">
+          <span class="r-badge b-scene">&#127751; 70F 全城景观</span>
+          <span class="r-badge b-walkable">&#128694; 酒店内直达</span>
+        </div>
+      </div>
+    </div>
+    <div class="r-tip">
+      <strong>景观提示：</strong>新加坡最高餐厅之一，70楼鸟瞰整个滨海湾、金沙、摩天轮。建议约 6:30pm 入座看日落过渡到夜景。详细信息见"米其林精选"栏。
+    </div>
+  </div>
+
+</div>
+
+<!-- ==================== 距离地图 ==================== -->
+<div class="section" id="sec-map">
+
+  <div class="cat-header">
+    <div class="cat-icon" style="background:#dcfce7;">&#128205;</div>
+    <div class="cat-title">从 Fairmont 出发</div>
+  </div>
+
+  <div class="map-info">
+    <div class="map-title">&#128694; 步行可达（15分钟内）</div>
+    <ul class="map-list">
+      <li><span class="map-dist">0 min</span><span class="map-name">JAAN by Kirk Westaway</span><span class="map-method">酒店连通 Swissotel 70F</span></li>
+      <li><span class="map-dist">5 min</span><span class="map-name">The Coconut Club</span><span class="map-method">Beach Rd 方向</span></li>
+      <li><span class="map-dist">10 min</span><span class="map-name">Odette</span><span class="map-method">National Gallery 一楼</span></li>
+      <li><span class="map-dist">10 min</span><span class="map-name">National Kitchen by Violet Oon</span><span class="map-method">National Gallery 二楼</span></li>
+      <li><span class="map-dist">10 min</span><span class="map-name">Warong Nasi Pariaman</span><span class="map-method">North Bridge Rd 方向</span></li>
+    </ul>
+  </div>
+
+  <div class="map-info">
+    <div class="map-title">&#128661; 打车出行（15分钟内）</div>
+    <ul class="map-list">
+      <li><span class="map-dist">8 min</span><span class="map-name">Waku Ghin</span><span class="map-method">Marina Bay Sands | ~S$8-12</span></li>
+      <li><span class="map-dist">10 min</span><span class="map-name">Marguerite（原 Pollen）</span><span class="map-method">Gardens by the Bay | ~S$8-12</span></li>
+      <li><span class="map-dist">15 min</span><span class="map-name">Candlenut</span><span class="map-method">Dempsey Hill | ~S$12-18</span></li>
+    </ul>
+  </div>
+
+  <div class="map-info" style="border-color:rgba(212,175,55,0.3);">
+    <div class="map-title">&#128161; 行程安排建议</div>
+    <ul class="map-list" style="font-size:13px;color:#555;">
+      <li style="display:block;padding:10px 0;">
+        <strong style="color:#1a1a1a;">Day 1 抵达日</strong><br>
+        JAAN 晚餐（就在酒店楼上，不用折腾）&#8594; 70楼看夜景
+      </li>
+      <li style="display:block;padding:10px 0;">
+        <strong style="color:#1a1a1a;">Day 2 探索日</strong><br>
+        The Coconut Club 午餐 &#8594; Arab Street/Haji Lane 逛街 &#8594; Odette 晚餐
+      </li>
+      <li style="display:block;padding:10px 0;">
+        <strong style="color:#1a1a1a;">Day 3 文化日</strong><br>
+        National Kitchen 午餐 + National Gallery 看展 &#8594; Marguerite 晚餐 + Gardens by the Bay 灯光秀
+      </li>
+      <li style="display:block;padding:10px 0;">
+        <strong style="color:#1a1a1a;">Day 4 深度日</strong><br>
+        Candlenut 午餐（Dempsey Hill 半日游）&#8594; Waku Ghin 晚餐（MBS 购物 + 赌场体验）
+      </li>
+      <li style="display:block;padding:10px 0;">
+        <strong style="color:#1a1a1a;">随时插入</strong><br>
+        Warong Nasi Pariaman 当作"深夜食堂"或随性午餐，体验最真实的马来味道
+      </li>
+    </ul>
+  </div>
+
+  <!-- Price comparison -->
+  <div class="map-info">
+    <div class="map-title">&#128176; 预算速览（人均含酒水）</div>
+    <ul class="map-list">
+      <li><span class="map-dist" style="color:#c0392b;">$$$$</span><span class="map-name">Odette</span><span class="map-method">S$650-800</span></li>
+      <li><span class="map-dist" style="color:#c0392b;">$$$$</span><span class="map-name">Waku Ghin</span><span class="map-method">S$600-750</span></li>
+      <li><span class="map-dist" style="color:#c0392b;">$$$$</span><span class="map-name">JAAN</span><span class="map-method">S$500-650</span></li>
+      <li><span class="map-dist" style="color:#e67e22;">$$$</span><span class="map-name">Marguerite</span><span class="map-method">S$200-300</span></li>
+      <li><span class="map-dist" style="color:#e67e22;">$$$</span><span class="map-name">Candlenut</span><span class="map-method">S$150-200</span></li>
+      <li><span class="map-dist" style="color:#27ae60;">$$</span><span class="map-name">National Kitchen</span><span class="map-method">S$60-100</span></li>
+      <li><span class="map-dist" style="color:#27ae60;">$</span><span class="map-name">The Coconut Club</span><span class="map-method">S$20-35</span></li>
+      <li><span class="map-dist" style="color:#27ae60;">$</span><span class="map-name">Warong Nasi Pariaman</span><span class="map-method">S$10-20</span></li>
+    </ul>
+  </div>
+
+</div>
+
+<div class="footer">
+  Curated with &#10084;&#65039; for Fairmont Singapore guests | Updated May 2026<br>
+  Prices are approximate and subject to 10% service charge + 9% GST (++) unless stated
+</div>
+
+<script>
+function showTab(tab) {
+  document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
+  document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
+  document.getElementById('sec-' + tab).classList.add('active');
+  event.target.classList.add('active');
+  window.scrollTo({top: document.querySelector('.nav').offsetTop, behavior: 'smooth'});
+}
+</script>
+
+</body>
+</html>
